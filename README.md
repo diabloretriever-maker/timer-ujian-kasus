@@ -9,7 +9,7 @@ Timer berbasis suara untuk ujian kasus dengan dua sesi presentasi:
 | Presentasi kasus 1 | 20 menit | 0–20 |
 | Presentasi kasus 2 | 20 menit | 20–40 |
 
-Pengingat "waktu presentasi tersisa 5 menit" berbunyi di menit ke-15 dan ke-35.
+Pengingat sisa waktu menyebut nomor kasusnya: "Waktu presentasi kasus pertama tersisa lima menit" di menit ke-15 dan "Waktu presentasi kasus kedua tersisa lima menit" di menit ke-35.
 
 Buka: https://diabloretriever-maker.github.io/timer-ujian-kasus/
 

@@ -162,7 +162,8 @@
       <select id="testSel">
         <option value="pres1">Tes: presentasi kasus 1</option>
         <option value="pres2">Tes: presentasi kasus 2</option>
-        <option value="warnP">Tes: peringatan sisa waktu</option>
+        <option value="warn1">Tes: sisa waktu kasus 1</option>
+        <option value="warn2">Tes: sisa waktu kasus 2</option>
         <option value="selesai">Tes: ujian selesai</option>
       </select>
       <button id="btnTest" class="small">▶ Putar</button>
@@ -188,7 +189,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const CLIPS = ["pres1","pres2","selesai","jeda","lanjut", ...["30d","1","2","3","4","5"].map(k => "pres_" + k)];
+  const CLIPS = ["pres1","pres2","selesai","jeda","lanjut", ...["30d","1","2","3","4","5"].flatMap(k => ["pres1_" + k, "pres2_" + k])];
   const WKEY = {30:"30d",60:"1",120:"2",180:"3",240:"4",300:"5"};
   const COLOR = { pres: "var(--pres)", tj: "var(--tj)", selesai: "var(--selesai)" };
   const LS_CFG = "tuk.cfg.v1", LS_PRESETS = "tuk.presets.v1", LS_ROOM = "tuk.room.v1";
@@ -239,7 +240,7 @@
       const seq = [{ bell: 1 }, { clip: p.kasus === 1 || i === 0 ? "pres1" : "pres2" }];
       events.push({ t: p.start, seq });
       const w = cfg.warnP;
-      if (w > 0 && w < p.dur) events.push({ t: p.start + p.dur - w, seq: [{ bell: "w" }, { clip: "pres_" + WKEY[w] }] });
+      if (w > 0 && w < p.dur) events.push({ t: p.start + p.dur - w, seq: [{ bell: "w" }, { clip: `pres${p.kasus}_` + WKEY[w] }] });
     });
     if (total > 0) events.push({ t: total, seq: [{ bell: 3 }, { clip: "selesai" }] });
     drawTimeline();
@@ -554,7 +555,8 @@
     await unlock(); const cfg = readCfg();
     const map = {
       pres1: [{ bell: 1 }, { clip: "pres1" }], pres2: [{ bell: 1 }, { clip: "pres2" }],
-      warnP: [{ bell: "w" }, { clip: "pres_" + (WKEY[cfg.warnP] || "5") }],
+      warn1: [{ bell: "w" }, { clip: "pres1_" + (WKEY[cfg.warnP] || "5") }],
+      warn2: [{ bell: "w" }, { clip: "pres2_" + (WKEY[cfg.warnP] || "5") }],
       selesai: [{ bell: 3 }, { clip: "selesai" }]
     };
     playSeq(map[$("testSel").value], now() + 0.05);
