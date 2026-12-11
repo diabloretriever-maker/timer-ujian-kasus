@@ -20,8 +20,24 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px;
     border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   header h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
-  header .credit { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  header .hint { color: var(--muted); font-size: 12px; }
+  header .credit { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+  .appTitle { text-align: right; }
+  .brand { display: flex; align-items: center; gap: 14px; text-align: left; }
+  .brand img { height: 64px; width: auto; flex: none; }
+  .brandText { line-height: 1.3; }
+  .brandText .b1 { font-size: 17px; font-weight: 700; }
+  .brandText .b2 { font-size: 14px; }
+  .brandText .b3 { font-size: 13px; color: #fcd34d; font-weight: 600; margin-top: 2px; }
+  @media (max-width: 640px) { .brand img { height: 48px; } .brandText .b1 { font-size: 15px; } .appTitle { text-align: left; } }
+  .fsBrand { display: none; position: absolute; top: 28px; left: 32px; }
+  #stage.fs .fsBrand { display: flex; }
+  #stage.fs { padding-top: calc(clamp(56px, 9vh, 110px) + 40px); }
+  #stage.fs .fsBrand img { height: clamp(56px, 9vh, 110px); }
+  #stage.fs .fsBrand .b1 { font-size: clamp(16px, 2.2vh, 28px); }
+  #stage.fs .fsBrand .b2 { font-size: clamp(14px, 1.9vh, 24px); }
+  #stage.fs .fsBrand .b3 { font-size: clamp(13px, 1.8vh, 22px); }
+  #stage .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  #stage.fs .hint { display: none; }
   #netBadge { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); display: none; }
   #netBadge.on { display: inline-block; }
   #netBadge.ok { color: #86efac; border-color: #166534; }
@@ -34,14 +50,14 @@
   @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
 
-  #stage { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  #stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; gap: 10px; min-height: 460px; border-top: 6px solid var(--phase); transition: border-color .3s; }
-  body.viewer #stage { min-height: calc(100vh - 110px); }
+  body.viewer #stage { min-height: calc(100vh - 150px); }
   #stage.fs { border-radius: 0; border: none; background: var(--bg); min-height: 100vh; box-shadow: inset 0 14px 0 var(--phase); }
   #phaseLabel { font-size: clamp(22px, 4vw, 42px); font-weight: 800; letter-spacing: 2px; color: var(--phase); text-transform: uppercase; }
   #stage.fs #phaseLabel, body.viewer #phaseLabel { font-size: clamp(28px, min(6.5vw, 10vh), 90px); }
   #clock { font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1; font-size: clamp(80px, 17vw, 190px); }
-  #stage.fs #clock, body.viewer #clock { font-size: clamp(100px, min(28vw, 44vh), 440px); }
+  #stage.fs #clock, body.viewer #clock { font-size: clamp(100px, min(28vw, 40vh), 440px); }
   #clock.warn { color: var(--warn); }
   #subLabel { font-size: clamp(16px, 2.4vw, 24px); color: var(--muted); }
   #stage.fs #subLabel, body.viewer #subLabel { font-size: clamp(20px, 3.2vw, 44px); }
@@ -93,13 +109,27 @@
 </head>
 <body>
 <header>
-  <div><h1>Timer Ujian Kasus</h1><div class="credit">created by karis 2026</div></div>
-  <span id="netBadge"></span>
-  <span class="hint hostOnly"><kbd>Spasi</kbd> jeda/lanjut · <kbd>→</kbd> sesi berikutnya · <kbd>←</kbd> mundur · <kbd>F</kbd> layar penuh</span>
+  <div class="brand">
+    <img src="logo-unhas.png" alt="Logo Universitas Hasanuddin">
+    <div class="brandText">
+      <div class="b1">Departemen Forensik &amp; Medikolegal</div>
+      <div class="b2">Fakultas Kedokteran Universitas Hasanuddin</div>
+      <div class="b3">Ujian Kompetensi Nasional · Makassar, 11–12 Desember 2026</div>
+    </div>
+  </div>
+  <div class="appTitle"><h1>Timer Ujian Kasus</h1><div class="credit">created by karis 2026</div><span id="netBadge"></span></div>
 </header>
 
 <main>
   <section id="stage" class="card" aria-live="polite">
+    <div class="brand fsBrand">
+    <img src="logo-unhas.png" alt="Logo Universitas Hasanuddin">
+    <div class="brandText">
+      <div class="b1">Departemen Forensik &amp; Medikolegal</div>
+      <div class="b2">Fakultas Kedokteran Universitas Hasanuddin</div>
+      <div class="b3">Ujian Kompetensi Nasional · Makassar, 11–12 Desember 2026</div>
+    </div>
+    </div>
     <span id="pausedBadge">DIJEDA</span>
     <div id="phaseLabel">Siap</div>
     <div id="clock">00:00</div>
@@ -116,6 +146,7 @@
       <button id="btnSound" class="viewerOnly">🔈 Aktifkan suara di layar ini</button>
       <button id="btnFs">⛶ Layar penuh</button>
     </div>
+    <div class="hint hostOnly"><kbd>Spasi</kbd> jeda/lanjut · <kbd>→</kbd> sesi berikutnya · <kbd>←</kbd> mundur · <kbd>F</kbd> layar penuh</div>
   </section>
 
   <aside class="card">
