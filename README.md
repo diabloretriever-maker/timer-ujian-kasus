@@ -2,14 +2,14 @@
 
 created by karis 2026
 
-Timer berbasis suara untuk ujian kasus dengan empat sesi:
+Timer berbasis suara untuk ujian kasus dengan dua sesi presentasi:
 
 | Sesi | Default | Menit ke |
 |---|---|---|
 | Presentasi kasus 1 | 20 menit | 0–20 |
-| Tanya jawab | 5 menit | 20–25 |
-| Presentasi kasus 2 | 20 menit | 25–45 |
-| Tanya jawab | 5 menit | 45–50 |
+| Presentasi kasus 2 | 20 menit | 20–40 |
+
+Pengingat "waktu presentasi tersisa 5 menit" berbunyi di menit ke-15 dan ke-35.
 
 Buka: https://diabloretriever-maker.github.io/timer-ujian-kasus/
 
@@ -17,9 +17,9 @@ Buka: https://diabloretriever-maker.github.io/timer-ujian-kasus/
 
 - Durasi tiap sesi bisa diubah (menit dan detik). Sesi dengan durasi 0 dilewati.
 - Bel dan pengumuman suara bahasa Indonesia di setiap pergantian sesi.
-- Peringatan sebelum presentasi habis dan sebelum tanya jawab habis, masing-masing bisa diatur.
+- Peringatan sisa waktu presentasi (default 5 menit), bisa diubah antara 30 detik sampai 5 menit.
 - Jeda, lanjut, mundur, dan lompat ke sesi berikutnya.
-- Layar penuh dengan hitung mundur besar dan garis waktu keempat sesi.
+- Layar penuh dengan hitung mundur besar dan garis waktu kedua sesi.
 - Preset pengaturan tersimpan di browser.
 
 ## Tampilan bersama di komputer lain

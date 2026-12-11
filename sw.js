@@ -1,6 +1,6 @@
-const CACHE = "timer-ujian-kasus-v1";
-const CLIPS = ["pres1","tanya","pres2","selesai","jeda","lanjut","silent",
-  ...["30d","1","2","3","4","5"].flatMap(k => ["pres_" + k, "tj_" + k])];
+const CACHE = "timer-ujian-kasus-v2";
+const CLIPS = ["pres1","pres2","selesai","jeda","lanjut","silent",
+  ...["30d","1","2","3","4","5"].map(k => "pres_" + k)];
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", ...CLIPS.map(c => `audio/${c}.mp3`)];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

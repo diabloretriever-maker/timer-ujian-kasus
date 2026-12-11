@@ -124,27 +124,15 @@
       <div class="row"><label><span class="swatch" style="background:var(--pres)"></span>Presentasi kasus 1</label>
         <div class="dur"><input type="number" id="p1M" min="0" max="240" value="20"><span class="unit">mnt</span>
           <input type="number" id="p1S" min="0" max="59" value="0"><span class="unit">dtk</span></div></div>
-      <div class="row"><label><span class="swatch" style="background:var(--tj)"></span>Tanya jawab 1</label>
-        <div class="dur"><input type="number" id="t1M" min="0" max="240" value="5"><span class="unit">mnt</span>
-          <input type="number" id="t1S" min="0" max="59" value="0"><span class="unit">dtk</span></div></div>
       <div class="row"><label><span class="swatch" style="background:var(--pres)"></span>Presentasi kasus 2</label>
         <div class="dur"><input type="number" id="p2M" min="0" max="240" value="20"><span class="unit">mnt</span>
           <input type="number" id="p2S" min="0" max="59" value="0"><span class="unit">dtk</span></div></div>
-      <div class="row"><label><span class="swatch" style="background:var(--tj)"></span>Tanya jawab 2</label>
-        <div class="dur"><input type="number" id="t2M" min="0" max="240" value="5"><span class="unit">mnt</span>
-          <input type="number" id="t2S" min="0" max="59" value="0"><span class="unit">dtk</span></div></div>
 
-      <div class="row"><label for="warnP">Peringatan sebelum presentasi habis</label>
+      <div class="row"><label for="warnP">Peringatan sisa waktu presentasi</label>
         <select id="warnP">
           <option value="0">Tidak ada</option><option value="30">30 detik</option><option value="60">1 menit</option>
           <option value="120">2 menit</option><option value="180">3 menit</option><option value="240">4 menit</option>
           <option value="300" selected>5 menit</option>
-        </select></div>
-      <div class="row"><label for="warnT">Peringatan sebelum tanya jawab habis</label>
-        <select id="warnT">
-          <option value="0">Tidak ada</option><option value="30">30 detik</option><option value="60" selected>1 menit</option>
-          <option value="120">2 menit</option><option value="180">3 menit</option><option value="240">4 menit</option>
-          <option value="300">5 menit</option>
         </select></div>
       <div id="summary"></div>
     </fieldset>
@@ -173,10 +161,8 @@
     <div class="presetRow">
       <select id="testSel">
         <option value="pres1">Tes: presentasi kasus 1</option>
-        <option value="tanya">Tes: tanya jawab</option>
         <option value="pres2">Tes: presentasi kasus 2</option>
-        <option value="warnP">Tes: peringatan presentasi</option>
-        <option value="warnT">Tes: peringatan tanya jawab</option>
+        <option value="warnP">Tes: peringatan sisa waktu</option>
         <option value="selesai">Tes: ujian selesai</option>
       </select>
       <button id="btnTest" class="small">▶ Putar</button>
@@ -202,8 +188,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const CLIPS = ["pres1","tanya","pres2","selesai","jeda","lanjut",
-    ...["30d","1","2","3","4","5"].flatMap(k => ["pres_" + k, "tj_" + k])];
+  const CLIPS = ["pres1","pres2","selesai","jeda","lanjut", ...["30d","1","2","3","4","5"].map(k => "pres_" + k)];
   const WKEY = {30:"30d",60:"1",120:"2",180:"3",240:"4",300:"5"};
   const COLOR = { pres: "var(--pres)", tj: "var(--tj)", selesai: "var(--selesai)" };
   const LS_CFG = "tuk.cfg.v1", LS_PRESETS = "tuk.presets.v1", LS_ROOM = "tuk.room.v1";
@@ -222,14 +207,13 @@
   if (VIEWER) document.body.classList.add("viewer");
 
   /* ---------- config ---------- */
-  const FIELDS = ["p1M","p1S","t1M","t1S","p2M","p2S","t2M","t2S","warnP","warnT","voice","pauseVoice","volume"];
+  const FIELDS = ["p1M","p1S","p2M","p2S","warnP","voice","pauseVoice","volume"];
   let remoteCfg = null;
   function readCfg() {
-    if (VIEWER) return remoteCfg || { p1: 1200, t1: 300, p2: 1200, t2: 300, warnP: 0, warnT: 0, voice: true, pauseVoice: true };
+    if (VIEWER) return remoteCfg || { p1: 1200, p2: 1200, warnP: 300, voice: true, pauseVoice: true };
     const n = id => Math.max(0, Math.floor(Number($(id).value) || 0));
     const d = (m, s) => n(m) * 60 + Math.min(59, n(s));
-    return { p1: d("p1M","p1S"), t1: d("t1M","t1S"), p2: d("p2M","p2S"), t2: d("t2M","t2S"),
-      warnP: Number($("warnP").value), warnT: Number($("warnT").value),
+    return { p1: d("p1M","p1S"), p2: d("p2M","p2S"), warnP: Number($("warnP").value),
       voice: $("voice").checked, pauseVoice: $("pauseVoice").checked };
   }
   function snapshot() {
@@ -245,21 +229,17 @@
   function build(cfg) {
     const list = [
       { type: "pres", kasus: 1, dur: cfg.p1, label: "Presentasi kasus 1", short: "Presentasi 1" },
-      { type: "tj", kasus: 1, dur: cfg.t1, label: "Tanya jawab kasus 1", short: "Tanya jawab 1" },
-      { type: "pres", kasus: 2, dur: cfg.p2, label: "Presentasi kasus 2", short: "Presentasi 2" },
-      { type: "tj", kasus: 2, dur: cfg.t2, label: "Tanya jawab kasus 2", short: "Tanya jawab 2" }
+      { type: "pres", kasus: 2, dur: cfg.p2, label: "Presentasi kasus 2", short: "Presentasi 2" }
     ].filter(p => p.dur > 0);
     phases = []; events = [];
     let t = 0;
     for (const p of list) { phases.push({ ...p, start: t }); t += p.dur; }
     total = t;
     phases.forEach((p, i) => {
-      const seq = p.type === "pres"
-        ? [{ bell: 1 }, { clip: p.kasus === 1 ? "pres1" : "pres2" }]
-        : [{ bell: 2 }, { clip: "tanya" }];
+      const seq = [{ bell: 1 }, { clip: p.kasus === 1 || i === 0 ? "pres1" : "pres2" }];
       events.push({ t: p.start, seq });
-      const w = p.type === "pres" ? cfg.warnP : cfg.warnT;
-      if (w > 0 && w < p.dur) events.push({ t: p.start + p.dur - w, seq: [{ bell: "w" }, { clip: (p.type === "pres" ? "pres_" : "tj_") + WKEY[w] }] });
+      const w = cfg.warnP;
+      if (w > 0 && w < p.dur) events.push({ t: p.start + p.dur - w, seq: [{ bell: "w" }, { clip: "pres_" + WKEY[w] }] });
     });
     if (total > 0) events.push({ t: total, seq: [{ bell: 3 }, { clip: "selesai" }] });
     drawTimeline();
@@ -416,7 +396,7 @@
     }
     e = Math.max(0, e);
     const i = phaseAt(e), p = phases[i], left = p.start + p.dur - e, nx = phases[i + 1], cfg = readCfg();
-    const w = p.type === "pres" ? cfg.warnP : cfg.warnT;
+    const w = cfg.warnP;
     setColor(p.type); fillSegs(e);
     $("phaseLabel").textContent = p.label;
     $("clock").textContent = fmt(left);
@@ -573,8 +553,8 @@
   $("btnTest").onclick = async () => {
     await unlock(); const cfg = readCfg();
     const map = {
-      pres1: [{ bell: 1 }, { clip: "pres1" }], tanya: [{ bell: 2 }, { clip: "tanya" }], pres2: [{ bell: 1 }, { clip: "pres2" }],
-      warnP: [{ bell: "w" }, { clip: "pres_" + (WKEY[cfg.warnP] || "5") }], warnT: [{ bell: "w" }, { clip: "tj_" + (WKEY[cfg.warnT] || "1") }],
+      pres1: [{ bell: 1 }, { clip: "pres1" }], pres2: [{ bell: 1 }, { clip: "pres2" }],
+      warnP: [{ bell: "w" }, { clip: "pres_" + (WKEY[cfg.warnP] || "5") }],
       selesai: [{ bell: 3 }, { clip: "selesai" }]
     };
     playSeq(map[$("testSel").value], now() + 0.05);
